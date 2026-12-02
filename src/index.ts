@@ -1,5 +1,5 @@
 export { createAuthority, type Authority, type AuthorityOptions, type CheckInput, type RecordInput, type ApproveResult } from "./core/gate.js"
-export { ToolRegistry, classifyRegistered } from "./core/classify.js"
+export { ToolRegistry, classifyRegistered, classifySync } from "./core/classify.js"
 export { detectIntent, STARTER_INTENTS } from "./core/intents.js"
 export { directoryRecipientRule, probationRule, fixedRule, refuseWhenRule } from "./core/rules.js"
 export { hashArgs, stableJson } from "./core/hash.js"

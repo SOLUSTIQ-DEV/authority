@@ -73,8 +73,8 @@ for A calls after they ran; `recent(limit = 50)`.
 
 ## Other methods
 
-`classify(tool, args, ctx)`, `intent(text)`, `register(tools)` (replace), `add(tools)` (merge),
-`enabled()`.
+`classify(tool, args, ctx)`, `classifySync(tool, args, ctx)` (synchronous rules only), `tool(name)`,
+`intent(text)`, `register(tools)` (replace), `add(tools)` (merge), `enabled()`.
 
 ## Stores
 

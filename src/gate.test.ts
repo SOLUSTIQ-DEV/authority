@@ -76,6 +76,16 @@ describe("classification", () => {
     expect(await authority.classify("transfer", { amount: 50 }, ctx)).toEqual({ level: "B", reason: "unknown tool" })
   })
 
+  it("classifySync answers without awaiting and refuses an async rule; tool() reads the registry", () => {
+    const { authority } = make({ rules: [fixedRule({ read_report: { level: "B", reason: "override" } })] })
+    expect(authority.classifySync("read_report", {}, ctx)).toEqual({ level: "B", reason: "override" })
+    expect(authority.classifySync("update_price", { confirm: true }, ctx)).toEqual({ level: "B", reason: "write" })
+    expect(authority.tool("update_price")).toMatchObject({ name: "update_price", confirmLevel: "B" })
+    expect(authority.tool("nope")).toBeNull()
+    const { authority: asyncRules } = make({ rules: [async () => null] })
+    expect(() => asyncRules.classifySync("read_report", {}, ctx)).toThrow(/returned a promise/)
+  })
+
   it("register replaces the tool set, add merges", async () => {
     const { authority } = make()
     authority.register([{ name: "only", level: "A" }])

@@ -1,5 +1,5 @@
 import { hashArgs, newId } from "./hash.js"
-import { ToolRegistry, classify } from "./classify.js"
+import { ToolRegistry, classify, classifySync } from "./classify.js"
 import { ValidationError } from "./errors.js"
 import { detectIntent } from "./intents.js"
 import type { ActionRecord, Args, CallContext, Classification, DecisionOutcome, DecisionRecord, GateResult, IntentPattern, Level, Messages, Rule, ToolDefinition } from "./types.js"
@@ -60,6 +60,10 @@ export interface Authority<Ctx extends CallContext = CallContext> {
   add(tools: ToolDefinition[]): void
   /** The letter and reason for a call, without touching the store. */
   classify(tool: string, args: Args, ctx: Ctx): Promise<Classification>
+  /** The same, for synchronous rules only (a rule that returns a promise throws). */
+  classifySync(tool: string, args: Args, ctx: Ctx): Classification
+  /** The registered definition of a tool, null when nobody registered it. */
+  tool(name: string): ToolDefinition | null
   /** The C intent of a request, or null. */
   intent(text: string | null | undefined): string | null
   /** Decide a call: allow it, park it for approval, or refuse it. Records the decision. Never throws. */
@@ -145,6 +149,8 @@ export function createAuthority<Ctx extends CallContext = CallContext>(options: 
     register: (tools) => registry.register(tools),
     add: (tools) => registry.add(tools),
     classify: (tool, args, ctx) => classify({ tool, args, ctx, rules, registry, unknown, confirmKey }),
+    classifySync: (tool, args, ctx) => classifySync({ tool, args, ctx, rules, registry, unknown, confirmKey }),
+    tool: (name) => registry.get(name),
     intent: (text) => detectIntent(text, intents),
     enabled: () => autonomy(),
 

@@ -55,6 +55,30 @@ export function classifyRegistered(tool: ToolDefinition, args: Args, confirmKey:
 }
 
 /**
+ * `classify` for synchronous rules only: a rule that returns a promise throws, because a letter
+ * cannot be guessed while a lookup is pending. Use it where the caller cannot await.
+ */
+export function classifySync<Ctx extends CallContext>(input: {
+  tool: string
+  args: Args
+  ctx: Ctx
+  rules: Rule<Ctx>[]
+  registry: ToolRegistry
+  unknown: "B" | "C"
+  confirmKey: string
+}): Classification {
+  const registered = input.registry.get(input.tool)
+  const call = { tool: input.tool, args: input.args, ctx: input.ctx, registered }
+  for (const rule of input.rules) {
+    const c = rule(call)
+    if (c && typeof (c as Promise<unknown>).then === "function") throw new ValidationError("classifySync: a rule returned a promise; use classify")
+    if (c) return c as Classification
+  }
+  if (registered) return classifyRegistered(registered, input.args, input.confirmKey)
+  return { level: input.unknown, reason: "unknown tool" }
+}
+
+/**
  * Rules first (in order, first classification wins), then the registry, then the unknown level.
  */
 export async function classify<Ctx extends CallContext>(input: {
