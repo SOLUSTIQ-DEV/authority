@@ -1,0 +1,8 @@
+title: Authority
+description: The authority gate for AI agents. A acts, B waits for a person, C is refused. Decided in code, recorded in Postgres.
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true

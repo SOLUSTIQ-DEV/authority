@@ -1,0 +1,134 @@
+{
+  "name": "@solustiq/authority",
+  "version": "0.1.0",
+  "description": "The authority gate for AI agents: every tool call is A (acts), B (waits for a person's approval) or C (refused), decided in code, with an approval queue and an append-only decision record on Postgres.",
+  "license": "MIT",
+  "author": "Solustiq",
+  "homepage": "https://solustiq-dev.github.io/authority/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SOLUSTIQ-DEV/authority.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SOLUSTIQ-DEV/authority/issues"
+  },
+  "funding": {
+    "type": "corporate",
+    "url": "https://skilledagents.com"
+  },
+  "private": false,
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./pg": {
+      "import": {
+        "types": "./dist/pg.d.ts",
+        "default": "./dist/pg.js"
+      },
+      "require": {
+        "types": "./dist/pg.d.cts",
+        "default": "./dist/pg.cjs"
+      }
+    },
+    "./postgres": {
+      "import": {
+        "types": "./dist/postgres.d.ts",
+        "default": "./dist/postgres.js"
+      },
+      "require": {
+        "types": "./dist/postgres.d.cts",
+        "default": "./dist/postgres.cjs"
+      }
+    },
+    "./neon": {
+      "import": {
+        "types": "./dist/neon.d.ts",
+        "default": "./dist/neon.js"
+      },
+      "require": {
+        "types": "./dist/neon.d.cts",
+        "default": "./dist/neon.cjs"
+      }
+    },
+    "./sql/authority.sql": "./sql/authority.sql",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "sql",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "keywords": [
+    "ai-agents",
+    "agent",
+    "authority",
+    "approval",
+    "human-in-the-loop",
+    "guardrails",
+    "tool-use",
+    "llm",
+    "governance",
+    "audit",
+    "postgres",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "test:db": "sh scripts/test-db.sh",
+    "sql": "node --input-type=module -e \"import('./dist/index.js').then(m => process.stdout.write(m.AUTHORITY_SQL))\" > sql/authority.sql",
+    "format": "prettier --write \"**/*.{ts,md,json}\""
+  },
+  "peerDependencies": {
+    "@neondatabase/serverless": ">=0.10.0",
+    "pg": ">=8.0.0",
+    "postgres": ">=3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@neondatabase/serverless": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "postgres": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^25.1.0",
+    "@types/pg": "^8.23.1",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "pg": "^8.16.0",
+    "prettier": "^3.8.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.54.0",
+    "vitest": "^3.2.4"
+  },
+  "packageManager": "pnpm@9.10.0"
+}
