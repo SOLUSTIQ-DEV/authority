@@ -82,6 +82,10 @@ describe("classification", () => {
     expect(authority.classifySync("update_price", { confirm: true }, ctx)).toEqual({ level: "B", reason: "write" })
     expect(authority.tool("update_price")).toMatchObject({ name: "update_price", confirmLevel: "B" })
     expect(authority.tool("nope")).toBeNull()
+    // The directory rule is synchronous when the directory is an array.
+    expect(make().authority.classifySync("send_email", { to: "bob@acme.example" }, ctx)).toEqual({ level: "A", reason: "team recipient" })
+    const { authority: asyncDir } = make({ rules: [directoryRecipientRule({ tool: "send_email", directory: async () => DIRECTORY })] })
+    expect(() => asyncDir.classifySync("send_email", { to: "bob@acme.example" }, ctx)).toThrow(/returned a promise/)
     const { authority: asyncRules } = make({ rules: [async () => null] })
     expect(() => asyncRules.classifySync("read_report", {}, ctx)).toThrow(/returned a promise/)
   })

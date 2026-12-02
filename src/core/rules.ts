@@ -16,16 +16,20 @@ export function directoryRecipientRule<Ctx extends CallContext>(options: {
 }): Rule<Ctx> {
   const field = options.field ?? "to"
   const selfOk = options.selfOk ?? true
-  return async (call) => {
+  // Synchronous when the directory is (so classifySync can use it), a promise otherwise.
+  return (call) => {
     if (call.tool !== options.tool) return null
     const raw = norm(call.args[field])
     const to = raw.includes("@") ? raw : selfOk ? norm(call.ctx.byEmail) : ""
     if (!to) return { level: "B", reason: "no recipient" }
     if (selfOk && to === norm(call.ctx.byEmail)) return { level: "A", reason: "team recipient" }
-    const known = (await options.directory(call.ctx)).map(norm)
-    return known.includes(to) ? { level: "A", reason: "team recipient" } : { level: "B", reason: "external recipient" }
+    const decide = (known: string[]): Classification => (known.map(norm).includes(to) ? { level: "A", reason: "team recipient" } : { level: "B", reason: "external recipient" })
+    const dir = options.directory(call.ctx)
+    return isPromise(dir) ? dir.then(decide) : decide(dir)
   }
 }
+
+const isPromise = <T>(v: T | Promise<T>): v is Promise<T> => !!v && typeof (v as Promise<T>).then === "function"
 
 /** Some tools wait for approval until a date (a new agent's first months, a new connector's first week). */
 export function probationRule<Ctx extends CallContext>(options: { tools: string[]; until: Date | (() => Date); reason?: string; clock?: () => Date }): Rule<Ctx> {
