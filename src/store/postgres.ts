@@ -174,8 +174,8 @@ export function sqlStore(options: SqlStoreOptions): SqlStore {
       const statuses = filter.status === undefined ? null : Array.isArray(filter.status) ? filter.status : [filter.status]
       const limit = Math.min(Math.max(1, filter.limit ?? 50), 500)
       const rows = await q<ActionRow>(
-        `SELECT ${ACTION_COLS} FROM authority_actions WHERE tenant = $1 AND ($2::text[] IS NULL OR status = ANY($2::text[])) AND ($3::text IS NULL OR agent_id = $3) ORDER BY created_at DESC, id DESC LIMIT $4`,
-        [tenant, statuses, filter.agentId ?? null, limit],
+        `SELECT ${ACTION_COLS} FROM authority_actions WHERE tenant = $1 AND ($2::text[] IS NULL OR status = ANY($2::text[])) AND ($3::text IS NULL OR agent_id = $3) AND ($4::timestamptz IS NULL OR updated_at < $4::timestamptz) ORDER BY created_at DESC, id DESC LIMIT $5`,
+        [tenant, statuses, filter.agentId ?? null, filter.updatedBefore?.toISOString() ?? null, limit],
       )
       return rows.map(toAction)
     },
