@@ -35,6 +35,11 @@ export interface NewDecision {
 export interface ActionFilter {
   status?: ActionStatus | ActionStatus[]
   agentId?: string
+  /**
+   * Only actions whose last status change is before this time. With status "running" it finds the
+   * ones left behind by a process that died; the library never runs them again on its own.
+   */
+  updatedBefore?: Date
   /** Default 50, at most 500. */
   limit?: number
 }

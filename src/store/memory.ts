@@ -130,12 +130,14 @@ export function memoryStore(): MemoryStore {
     async listActions(tenant, filter: ActionFilter) {
       await tick()
       const statuses = filter.status === undefined ? null : Array.isArray(filter.status) ? filter.status : [filter.status]
+      const updatedBefore = filter.updatedBefore?.getTime()
       const limit = Math.min(Math.max(1, filter.limit ?? 50), 500)
       return clone(
         actions
           .filter(mine(tenant))
           .filter((a) => (statuses ? statuses.includes(a.status) : true))
           .filter((a) => (filter.agentId ? a.agentId === filter.agentId : true))
+          .filter((a) => (updatedBefore === undefined ? true : a.updatedAt.getTime() < updatedBefore))
           .slice()
           .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
           .slice(0, limit),
